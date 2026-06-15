@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tentang Tim Penyusun</title>
+    <style>
+        :root { --primary-color: #2c3e50; --accent-color: #18bc9c; --bg-light: #f8fafc; --text-dark: #333; --border-color: #e2e8f0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; line-height: 1.6; color: var(--text-dark); padding: 40px 20px; max-width: 1000px; margin: 0 auto; background-color: #fff; }
+        .page-title { text-align: center; color: var(--primary-color); margin-bottom: 40px; font-size: 1.8rem; font-weight: 700; border-bottom: 2px solid var(--border-color); padding-bottom: 15px; }
+        .team-container { display: flex; gap: 30px; justify-content: center; flex-wrap: wrap; }
+        .profile-card { flex: 1; min-width: 320px; max-width: 450px; border: 1px solid var(--border-color); border-radius: 8px; padding: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); background-color: var(--bg-light); text-align: center; transition: transform 0.2s; }
+        .profile-card:hover { transform: translateY(-5px); }
+        .avatar { width: 90px; height: 90px; background-color: var(--primary-color); color: white; font-size: 2.2rem; line-height: 90px; border-radius: 50%; margin: 0 auto 20px; font-weight: bold; }
+        .avatar.editor-bg { background-color: #34495e; }
+        h2 { font-size: 1.4rem; color: var(--primary-color); margin-bottom: 5px; font-weight: 700; }
+        .role { color: var(--accent-color); font-weight: 600; margin-bottom: 25px; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; }
+        .bio-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+        .bio-table td { padding: 12px 8px; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+        .bio-table td:first-child { font-weight: bold; color: #475569; width: 35%; }
+        .bio-table tr:last-child td { border-bottom: none; }
+    </style>
+</head>
+<body>
+    <h1 class="page-title">Tentang Tim Penyusun</h1>
+    <div class="team-container">
+        <div class="profile-card">
+            <div class="avatar">MFI</div>
+            <h2>Muhammad Fahrul Ihsan</h2>
+            <div class="role">Penulis / Penyusun Dokumen</div>
+            <table class="bio-table">
+                <tr><td>NIM</td><td>241320065</td></tr>
+                <tr><td>Program Studi</td><td>Ilmu Al-Qur'an dan Tafsir</td></tr>
+                <tr><td>Instansi</td><td>UIN Sultan Maulana Hasanuddin Banten</td></tr>
+                <tr><td>Fokus Studi</td><td>Penerapan Studi Hadits Tematik</td></tr>
+            </table>
+        </div>
+        <div class="profile-card">
+            <div class="avatar editor-bg">RKA</div>
+            <h2>Ratu Kaila Azkia</h2>
+            <div class="role">Editor Dokumen</div>
+            <table class="bio-table">
+                <tr><td>Peran Utama</td><td>Penyunting Aksara</td></tr>
+                <tr><td>Program Studi</td><td>Ilmu Al-Qur'an dan Tafsir</td></tr>
+                <tr><td>Instansi</td><td>UIN Sultan Maulana Hasanuddin Banten</td></tr>
+                <tr><td>Tugas</td><td>Kurasi Sistematika E-Book</td></tr>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

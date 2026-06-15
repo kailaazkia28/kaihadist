@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Studi Hadis - E-Book & Kumpulan Review</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #18bc9c;
+            --review-color: #1e3a8a;
+            --review-accent: #0d9488;
+            --sidebar-width: 320px;
+            --bg-light: #f1f5f9;
+            --text-dark: #1e293b;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            color: var(--text-dark);
+            background-color: var(--bg-light);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Tombol Toggle Mobile */
+        .mobile-toggle {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 999;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        /* Sidebar Navigasi */
+        aside {
+            width: var(--sidebar-width);
+            background-color: #ffffff;
+            border-right: 1px solid var(--border-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+            z-index: 90;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+        }
+
+        .sidebar-header h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 5px; }
+        .sidebar-header p { font-size: 0.8rem; opacity: 0.8; }
+
+        /* Menu Navigasi */
+        .nav-menu { list-style: none; padding: 10px 0; }
+        
+        .nav-menu button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: none;
+            border: none;
+            color: var(--text-dark);
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 4px solid transparent;
+            font-family: inherit;
+        }
+
+        .nav-menu button:hover, .nav-menu button.active {
+            background-color: #f1f5f9;
+            color: var(--accent-color);
+            border-left-color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        /* Pemisah Kategori */
+        .category-divider {
+            display: block;
+            padding: 12px 15px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            background-color: #edf2f7;
+            color: #2d3748;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            letter-spacing: 0.5px;
+            margin-top: 10px;
+        }
+
+        .category-divider.review-section {
+            background-color: #e2e8f0;
+            color: var(--review-color);
+        }
+
+        .bab-title { font-weight: bold; color: var(--primary-color); background-color: #f8fafc; padding: 8px 20px; display: block; font-size: 0.9rem; }
+        .sub-bab-title { font-weight: 600; color: #4a5568; padding: 6px 20px 4px 30px; display: block; font-size: 0.85rem; }
+        .menu-materi { padding-left: 45px !important; font-size: 0.85rem !important; color: #718096 !important; }
+
+        .review-sub-title { font-weight: 700; color: #334155; padding: 8px 20px 4px; display: block; font-size: 0.88rem; text-transform: uppercase; }
+        .review-materi { padding-left: 35px !important; font-size: 0.85rem !important; color: #4a5568 !important; }
+        .review-materi:hover, .review-materi.active { color: var(--review-accent) !important; border-left-color: var(--review-accent) !important; }
+
+        /* Area Konten */
+        main {
+            flex-grow: 1;
+            height: 100vh;
+            overflow-y: auto;
+            background-color: #f1f5f9;
+            padding: 40px;
+        }
+
+        .tab-content { display: none; max-width: 850px; margin: 0 auto; animation: fadeIn 0.25s ease; }
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Desain Cover Premium */
+        .cover-premium {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 60px 50px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .cover-premium::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--accent-color), var(--review-accent));
+        }
+
+        .cover-institution {
+            font-size: 0.9rem;
+            color: #64748b;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+        }
+
+        .cover-main-title {
+            font-size: 2.4rem;
+            color: #1e293b;
+            font-weight: 800;
+            line-height: 1.25;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .cover-subtitle {
+            font-size: 1.25rem;
+            color: var(--accent-color);
+            font-weight: 600;
+            margin-bottom: 35px;
+            letter-spacing: 0.5px;
+        }
+
+        .cover-decorator {
+            width: 60px;
+            height: 3px;
+            background-color: #cbd5e1;
+            margin: 0 auto 35px;
+            border-radius: 2px;
+        }
+
+        /* Box Informasi Identitas Cover */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            max-width: 550px;
+            margin: 0 auto 40px;
+            text-align: left;
+        }
+
+        .info-card-item {
+            background-color: #f8fafc;
+            border-left: 4px solid #cbd5e1;
+            padding: 14px 20px;
+            border-radius: 0 8px 8px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .info-card-item.author-role { border-left-color: #e2b93b; }
+        .info-card-item.writer-role { border-left-color: #3b82f6; }
+        .info-card-item.editor-role { border-left-color: var(--accent-color); }
+
+        .role-label {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+        }
+
+        .role-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        /* Tabel Detail Tugas */
+        .task-box {
+            max-width: 550px;
+            margin: 0 auto;
+            border: 1px solid #edf2f7;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #ffffff;
+        }
+
+        .task-box-header {
+            background-color: #f1f5f9;
+            padding: 12px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--review-color);
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .task-table { width: 100%; border-collapse: collapse; }
+        .task-table td { padding: 12px 15px; font-size: 0.92rem; border-bottom: 1px solid #f1f5f9; text-align: left; }
+        .task-table td:first-child { color: #64748b; font-weight: 600; width: 35%; }
+        .task-table td:last-child { color: #1e293b; font-weight: 500; }
+        .task-table tr:last-child td { border-bottom: none; }
+
+        /* Gaya Konten Halaman Materi & Profil */
+        .materi-page { background: #ffffff; padding: 40px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .breadcrumb { color: var(--accent-color); font-size: 0.85rem; font-weight: bold; text-transform: uppercase; margin-bottom: 5px; }
+        .breadcrumb.review-bc { color: var(--review-accent); }
+        h2 { color: #1e293b; font-size: 1.5rem; margin-bottom: 20px; padding-bottom: 8px; border-bottom: 2px solid #edf2f7; }
+        h3.section-heading { font-size: 1.15rem; color: #1e3a8a; margin-top: 25px; margin-bottom: 12px; border-left: 4px solid var(--review-accent); padding-left: 10px; font-weight: 700; }
+
+        .hadits-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 25px; margin: 20px 0; }
+        .arabic { font-family: 'Traditional Arabic', Georgia, serif; font-size: 1.8rem; text-align: right; direction: rtl; line-height: 2.4; color: #1a202c; margin-bottom: 15px; }
+        .translation { font-style: italic; color: #4a5568; text-align: justify; font-size: 0.95rem; line-height: 1.6; }
+        .source { font-weight: bold; color: #e53e3e; font-size: 0.85rem; margin-top: 10px; display: block; }
+
+        /* Gaya Profil Bio */
+        .profile-container { display: flex; gap: 25px; margin-top: 20px; align-items: flex-start; }
+        .profile-avatar { width: 120px; height: 120px; background-color: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: #718096; border: 3px solid var(--border-color); flex-shrink: 0; }
+        .profile-details { flex-grow: 1; }
+        .profile-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .profile-table td { padding: 8px 10px; font-size: 0.95rem; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+        .profile-table td:first-child { font-weight: bold; color: #64748b; width: 30%; }
+
+        p.review-text { text-align: justify; line-height: 1.7; margin-bottom: 16px; font-size: 0.98rem; color: #334155; }
+        .box-container { padding: 18px; border-radius: 8px; margin: 15px 0; line-height: 1.6; font-size: 0.95rem; }
+        .box-container.plus { background-color: #f0fff4; border-left: 4px solid #38a169; color: #1e4620; }
+        .box-container.minus { background-color: #fff5f5; border-left: 4px solid #e53e3e; color: #742a2a; }
+        .box-title { font-weight: bold; margin-bottom: 5px; font-size: 1rem; }
+
+        .m-table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 0.95rem; }
+        .m-table th, .m-table td { border: 1px solid #cbd5e0; padding: 12px 14px; text-align: left; }
+        .m-table th { background-color: #f8fafc; color: var(--review-color); width: 30%; font-weight: 700; }
+
+        .sidebar-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.3); z-index: 85; }
+
+        @media (max-width: 768px) {
+            .mobile-toggle { display: block; }
+            aside { position: fixed; top: 0; left: 0; transform: translateX(-100%); }
+            body.menu-open aside { transform: translateX(0); }
+            body.menu-open .sidebar-overlay { display: block; }
+            main { width: 100%; padding: 80px 15px 20px; }
+            .cover-premium { padding: 40px 20px; }
+            .cover-main-title { font-size: 1.8rem; }
+            .profile-container { flex-direction: column; align-items: center; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="mobile-toggle" id="menuBtn">☰ Daftar Isi</button>
+    <div class="sidebar-overlay" id="overlay"></div>
+
+    <!-- NAVIGATION SIDEBAR -->
+    <aside id="sidebar">
+        <div class="sidebar-header">
+            <h2>Portal Studi Hadis</h2>
+            <p>E-Book & Analisis Digital</p>
+        </div>
+        
+        <ul class="nav-menu">
+            <li><button class="active" onclick="openTab(event, 'cover-buku-utama')">📖 Sampul Depan Portal</button></li>
+
+            <!-- KATEGORI I -->
+            <span class="category-divider">📚 I. E-BOOK HADITS TEMATIK</span>
+            
+            <span class="bab-title">👤 PROFIL AUTHOR</span>
+            <li><button class="menu-materi" onclick="openTab(event, 'profil-author')">Biodata Dr. H. Akhmad Sufyan</button></li>
+
+            <span class="bab-title">📁 BAB I</span>
+            <span class="sub-bab-title">A. Perilaku Kepedulian & Empati</span>
+            <li><button class="menu-materi" onclick="openTab(event, 'b1-s1')">1. Anjuran Tolong Menolong</button></li>
+            <li><button class="menu-materi" onclick="openTab(event, 'b1-s2')">2. Kasih Sayang Landasan Sosial</button></li>
+
+            <span class="bab-title">📁 BAB II</span>
+            <span class="sub-bab-title">B. Etika Sosial & Akhlak</span>
+            <li><button class="menu-materi" onclick="openTab(event, 'b2-s1')">1. Etika Lisan</button></li>
+            <li><button class="menu-materi" onclick="openTab(event, 'b2-s2')">2. Hubungan Tetangga & Tamu</button></li>
+
+            <span class="bab-title">📁 BAB III</span>
+            <span class="sub-bab-title">C. Ukhuwah Islamiyah</span>
+            <li><button class="menu-materi" onclick="openTab(event, 'b3-s1')">1. Prinsip Dasar Persaudaraan</button></li>
+            <li><button class="menu-materi" onclick="openTab(event, 'b3-s2')">2. Persatuan & Kohesi Umat</button></li>
+
+            <span class="bab-title">📁 BAB IV</span>
+            <span class="sub-bab-title">D. Keadilan & Ketertiban</span>
+            <li><button class="menu-materi" onclick="openTab(event, 'b4-s1')">1. Prinsip Keadilan</button></li>
+            <li><button class="menu-materi" onclick="openTab(event, 'b4-s2')">2. Keamanan Publik</button></li>
+
+            <span class="bab-title">📁 BAB V</span>
+            <span class="sub-bab-title">E. Kepemimpinan Sosial</span>
+            <li><button class="menu-materi" onclick="openTab(event, 'b5-s1')">1. Tanggung Jawab Individu</button></li>
+
+            <!-- BAB VI -->
+            <span class="bab-title">📁 BAB VI (PROFIL TIM)</span>
+            <li><button class="menu-materi" onclick="openTab(event, 'profil-penyusun')">Biodata Penyusun</button></li>
+            <li><button class="menu-materi" onclick="openTab(event, 'profil-editor')">Biodata Editor Portal</button></li>
+
+            <!-- KATEGORI II -->
+            <span class="category-divider review-section">📝 II. LAPORAN REVIEW DIGITAL</span>
+
+            <span class="review-sub-title">1. Ebook Naik Haji & Umroh</span>
+            <li><button class="review-materi" onclick="openTab(event, 'rev-eb-ui')">Analisis User Interface (UI)</button></li>
+            <li><button class="review-materi" onclick="openTab(event, 'rev-eb-ux')">Analisis User Experience (UX)</button></li>
+            <li><button class="review-materi" onclick="openTab(event, 'rev-eb-meta')">Analisis Metadata Dokumen</button></li>
+
+            <span class="review-sub-title">2. Website Arina Hadis</span>
+            <li><button class="review-materi" onclick="openTab(event, 'rev-arina-ui')">Review User Interface</button></li>
+            <li><button class="review-materi" onclick="openTab(event, 'rev-arina-ux')">Review User Experience</button></li>
+
+            <span class="review-sub-title">3. Website Hadis.my</span>
+            <li><button class="review-materi" onclick="openTab(event, 'rev-my-ui')">Review User Interface</button></li>
+            <li><button class="review-materi" onclick="openTab(event, 'rev-my-ux')">Review User Experience</button></li>
+
+            <span class="review-sub-title">4. Portal Muhamad Basuki</span>
+            <li><button class="review-materi" onclick="openTab(event, 'rev-bas-ui')">Review User Interface</button></li>
+            <li><button class="review-materi" onclick="openTab(event, 'rev-bas-ux')">Review User Experience</button></li>
+
+            <!-- REVISI: Pemisahan Menu Desktop dan Android -->
+            <span class="review-sub-title">5. Aplikasi HaditsSoft Desktop</span>
+            <li><button class="review-materi" onclick="openTab(event, 'rev-soft-ui')">Antarmuka & Desain UI</button></li>
+            <li><button class="review-materi" onclick="openTab(event, 'rev-soft-ux')">Analisis Desktop UX</button></li>
+
+            <span class="review-sub-title">6. Aplikasi HaditsSoft Android</span>
+            <li><button class="review-materi" onclick="openTab(event, 'rev-andro-ui')">Antarmuka & Desain UI Mobile</button></li>
+            <li><button class="review-materi" onclick="openTab(event, 'rev-andro-ux')">Analisis Android UX</button></li>
+        </ul>
+    </aside>
+
+    <!-- AREA KONTEN UTAMA -->
+    <main>
+
+        <!-- COVER UTAMA -->
+        <div id="cover-buku-utama" class="tab-content active">
+            <div class="cover-premium">
+                <div class="cover-institution">Program Studi Ilmu Al-Qur'an dan Tafsir &bull; UIN SMH Banten</div>
+                <h1 class="cover-main-title">PENERAPAN STUDI HADITS TEMATIK</h1>
+                <div class="cover-subtitle">Di Bidang Sosial dan Kemasyarakatan</div>
+                <div class="cover-decorator"></div>
+                
+                <div class="info-grid">
+                    <div class="info-card-item author-role">
+                        <span class="role-label">Author (Penulis Kitab Utama)</span>
+                        <span class="role-name">Dr. H. Akhmad Sufyan, M.A.</span>
+                    </div>
+                    <div class="info-card-item writer-role">
+                        <span class="role-label">Disusun Oleh (Mahasiswa)</span>
+                        <span class="role-name">MUHAMMAD FAHRUL IHSAN <span style="font-weight:normal; color:#64748b;">(NIM: 241320065)</span></span>
+                    </div>
+                    <div class="info-card-item editor-role">
+                        <span class="role-label">Editor Portal & Reviewer Tugas</span>
+                        <span class="role-name">RATU KAILA AZKIA <span style="font-weight:normal; color:#64748b;">(NIM: 251305016)</span></span>
+                    </div>
+                </div>
+
+                <div class="task-box">
+                    <div class="task-box-header">Berkas Informasi Administrasi Akademik</div>
+                    <table class="task-table">
+                        <tr><td>Mata Kuliah</td><td>Studi Hadis Digital</td></tr>
+                        <tr><td>Dosen Pengampu</td><td>Muhammad Alif, S.Ag.</td></tr>
+                        <tr><td>Output Tugas</td><td>Kompilasi Integrasi E-Book & Review Aplikasi</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- HALAMAN: PROFIL AUTHOR -->
+        <div id="profil-author" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb">Struktur Utama > Author</div>
+                <h2>Profil Penulis Kitab Utama</h2>
+                <div class="profile-container">
+                    <div class="profile-avatar">👨‍🏫</div>
+                    <div class="profile-details">
+                        <table class="profile-table">
+                            <tr><td>Nama Lengkap</td><td>Dr. H. Akhmad Sufyan, M.A.</td></tr>
+                            <tr><td>Jabatan Akademik</td><td>Dosen Senior Ilmu Hadis & Metodologi Tematik</td></tr>
+                            <tr><td>Instansi</td><td>Universitas Islam Negeri Sultan Maulana Hasanuddin Banten</td></tr>
+                            <tr><td>Fokus Penelitian</td><td>Kajian Tematik Hadis Sosial, Digitalisasi Manuskrip Hadis.</td></tr>
+                            <tr><td>Kontribusi</td><td>Penulis naskah dan klasifikasi tematik utama dalam penyusunan bab sosial kemasyarakatan pada portal digital ini.</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MATERI HADIS BAB I - V -->
+        <div id="b1-s1" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb">BAB I > BAGIAN A</div>
+                <h2>1. Anjuran Tolong Menolong Antar Sesama</h2>
+                <div class="hadits-card">
+                    <div class="arabic">وَاللَّهُ فِي عَوْنِ الْعَبْدِ مَا كَانَ الْعَبْدُ فِي عَوْنِ أَخِيهِ...</div>
+                    <div class="translation">"Dan Allah senantiasa menolong hamba selama hamba itu menolong saudaranya..."</div>
+                    <span class="source">(HR. Muslim No. 2699)</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="b1-s2" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb">BAB I > BAGIAN A</div>
+                <h2>2. Kasih Sayang Landasan Sosial</h2>
+                <div class="hadits-card">
+                    <div class="arabic">تَرَى الْمُؤْمِنِينَ فِي تَرَاحُمِهِمْ وَتَوَادِّهِمْ وَتَعَاطُفِهِمْ كَمَثَلِ الْجَسَدِ إِذَا اشْتَكَى عُضْوًا...</div>
+                    <div class="translation">"Engkau lihat orang-orang mukmin dalam hal saling menyayangi, saling mencintai, dan saling mengasihi bagaikan satu jasad..."</div>
+                    <span class="source">(HR. Bukhari No. 6011)</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="b2-s1" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb">BAB II > BAGIAN B</div>
+                <h2>1. Etika Menjaga Lisan</h2>
+                <div class="hadits-card">
+                    <div class="arabic">مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ...</div>
+                    <div class="translation">"Barang siapa beriman kepada Allah dan hari Akhir, hendaklah ia berkata baik atau diam..."</div>
+                    <span class="source">(HR. Bukhari No. 6018)</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="b2-s2" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb">BAB II > BAGIAN B</div>
+                <h2>2. Hubungan Tetangga & Tamu</h2>
+                <div class="hadits-card">
+                    <div class="arabic">وَالْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ...</div>
+                    <div class="translation">"Seorang muslim adalah orang yang Kaum Muslimin selamat dari lisan dan tangannya..."</div>
+                    <span class="source">(HR. Bukhari No. 10)</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="b3-s1" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb">BAB III > BAGIAN C</div>
+                <h2>1. Prinsip Dasar Persaudaraan Antar Muslim</h2>
+                <div class="hadits-card">
+                    <div class="arabic">الْمُسْلِمُ أَخُو الْمُسْلِمِ لَا يَظْلِمُهُ وَلَا يُسْلِمُهُ...</div>
+                    <div class="translation">"Seorang muslim adalah saudara bagi muslim lainnya, tidak boleh menzaliminya dan tidak boleh membiarkannya menderita..."</div>
+                    <span class="source">(HR. Bukhari No. 2442)</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="b3-s2" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb">BAB III > BAGIAN C</div>
+                <h2>2. Menjaga Persatuan dan Kohesi Umat</h2>
+                <div class="hadits-card">
+                    <div class="arabic">لَا تَبَاغَضُوا وَلَا تَحَاسَدُوا وَلَا تَدَابَرُوا وَكُونُوا عِبَادَ اللَّهِ إِخْوَانًا...</div>
+                    <div class="translation">"Janganlah kalian saling membenci, saling mendengki, saling membelakangi, dan jadilah hamba-hamba Allah yang bersaudara..."</div>
+                    <span class="source">(HR. Bukhari No. 6065)</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="b4-s1" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb">BAB IV > BAGIAN D</div>
+                <h2>1. Prinsip Keadilan Hukum & Sosial</h2>
+                <div class="hadits-card">
+                    <div class="arabic">إِنَّمَا أَهْلَكَ الَّذِينَ قَبْلَكُمْ أَنَّهُمْ كَانُوا إِذَا سَرَقَ فِيهِمْ الشَّرِيفُ تَرَكُوهُ...</div>
+                    <div class="translation">"Sesungguhnya yang membinasakan orang-orang sebelum kalian adalah jika ada orang terpandang mencuri mereka membiarkannya, namun jika orang lemah mencuri mereka menegakkan hukum atasnya..."</div>
+                    <span class="source">(HR. Bukhari No. 3475)</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="b4-s2" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb">BAB IV > BAGIAN D</div>
+                <h2>2. Keamanan Publik dan Hak Jalan</h2>
+                <div class="hadits-card">
+                    <div class="arabic">إِيَّاكُمْ وَالْجُلُوسَ فِي الطُّرُقَاتِ... قَالُوا: وَمَا حَقُّ الطَّرِيقِ؟ قَالَ: غَضُّ الْبَصَرِ، وَكَفُّ الْأَذَى...</div>
+                    <div class="translation">"Jauhkan diri kalian dari duduk-duduk di pinggir jalan... Mereka bertanya: Apa hak jalan itu? Nabi menjawab: Menundukkan pandangan, mencegah gangguan..."</div>
+                    <span class="source">(HR. Bukhari No. 2465)</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="b5-s1" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb">BAB V > BAGIAN E</div>
+                <h2>1. Tanggung Jawab Pemimpin & Individu</h2>
+                <div class="hadits-card">
+                    <div class="arabic">كُلُّكُمْ رَاعٍ وَكُلُّكُمْ مَسْؤُولٌ عَنْ رَعِيَّتِهِ...</div>
+                    <div class="translation">"Setiap kalian adalah pemimpin dan setiap kalian akan dimintai pertanggungjawaban atas apa yang dipimpinnya..."</div>
+                    <span class="source">(HR. Bukhari No. 893)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- HALAMAN: BAB VI PROFIL PENYUSUN -->
+        <div id="profil-penyusun" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb">BAB VI > Tim Teknis</div>
+                <h2>Profil Penyusun E-Book</h2>
+                <div class="profile-container">
+                    <div class="profile-avatar">👨‍💻</div>
+                    <div class="profile-details">
+                        <table class="profile-table">
+                            <tr><td>Nama Lengkap</td><td>Muhammad Fahrul Ihsan</td></tr>
+                            <tr><td>NIM</td><td>241320065</td></tr>
+                            <tr><td>Program Studi</td><td>Ilmu Al-Qur'an dan Tafsir</td></tr>
+                            <tr><td>Fakultas</td><td>Ushuluddin dan Adab - UIN SMH Banten</td></tr>
+                            <tr><td>Peran Utama</td><td>Penyusun materi integrasi teks hadis, transliterasi, serta pengembang basis struktur dokumen web.</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HALAMAN: BAB VI PROFIL EDITOR -->
+        <div id="profil-editor" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb">BAB VI > Tim Teknis</div>
+                <h2>Profil Editor Portal</h2>
+                <div class="profile-container">
+                    <div class="profile-avatar">👩‍💻</div>
+                    <div class="profile-details">
+                        <table class="profile-table">
+                            <tr><td>Nama Lengkap</td><td>Ratu Kaila Azkia</td></tr>
+                            <tr><td>NIM</td><td>251305016</td></tr>
+                            <tr><td>Program Studi</td><td>Ilmu Al-Qur'an dan Tafsir</td></tr>
+                            <tr><td>Fakultas</td><td>Ushuluddin dan Adab - UIN SMH Banten</td></tr>
+                            <tr><td>Peran Utama</td><td>Editor tata letak portal digital, penanggung jawab uji keterbacaan (Reviewer Berkas), dan pemeriksa validitas tautan.</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= LAPORAN REVIEW DIGITAL ================= -->
+        <div id="rev-eb-ui" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb review-bc">Review Ebook Haji > User Interface</div>
+                <h2>Kesan Pertama & Analisis Tata Letak (UI)</h2>
+                <p class="review-text">Kesan pertama saat mengakses halaman utama pengunduhan e-book panduan ini adalah kesederhanaan visual yang sangat kentara. Tata letak elemen-elemen web didesain secara fungsional tanpa banyak ornamen dekoratif yang mengganggu perhatian utama pengguna.</p>
+                <p class="review-text">Struktur navigasinya sangat langsung tertuju pada tombol unduhan berkas PDF utama. Meskipun efisien, aspek estetika tampak minimalis sehingga memberikan kesan kaku, mirip dengan arsitektur web era awal 2010-an.</p>
+            </div>
+        </div>
+
+        <div id="rev-eb-ux" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb review-bc">Review Ebook Haji > User Experience</div>
+                <h2>Analisis Keterbacaan & Kenyamanan Pengguna (UX)</h2>
+                <p class="review-text">Dari sudut pandang kenyamanan pengguna, tingkat kepadatan teks informasi pada halaman muka tergolong cukup tinggi. Penempatan teks panduan singkat yang berhimpitan di sekitar tombol aksi utama membuat ruang bernapas visual (*white space*) menjadi sangat sempit.</p>
+                <p class="review-text">Ukuran huruf default yang digunakan cenderung kecil, sehingga memaksa pengguna perangkat mobile untuk melakukan pembesaran layar (*zooming*) agar teks dapat terbaca dengan jelas. Optimalisasi responsivitas font dinamis sangat direkomendasikan pada bagian ini.</p>
+            </div>
+        </div>
+
+        <div id="rev-eb-meta" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb review-bc">Review Ebook Haji > Metadata</div>
+                <h2>Analisis Ekstraksi Metadata Ebook</h2>
+                <p class="review-text">Proses peninjauan dokumen digital mencakup pembacaan properti internal atau metadata dari berkas PDF yang tersedia. Berdasarkan hasil ekstraksi sistem, berikut adalah detail informasi dokumen:</p>
+                <table class="m-table">
+                    <tr><th>Judul Buku</th><td>Naik Haji dan Umroh secara singkat</td></tr>
+                    <tr><th>Format Dokumen</th><td>PDF (.pdf)</td></tr>
+                    <tr><th>Nama Berkas Asli</th><td>`hajj_indonesian_A4.pdf`</td></tr>
+                    <tr><th>Target Dimensi</th><td>Ukuran Standar A4 Internasional</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div id="rev-arina-ui" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb review-bc">Website Arina Hadis > User Interface</div>
+                <h2>Review User Interface - Arina Hadis</h2>
+                <p class="review-text">Situs Arina Hadis mengusung prinsip desain modern-kontemporer dengan dominasi warna putih bersih dan aksen pastel. Tipografi yang dipilih sangat elegan, menggunakan jenis font sans-serif modern yang mempermudah transisi mata pembaca antar paragraf.</p>
+                <p class="review-text">Komponen navigasi bagian atas (navbar) didesain responsif dan konsisten. Penempatan tombol pencarian (*search bar*) diletakkan secara simetris di bagian tengah atas, menjadikannya elemen visual pertama yang disadari oleh pengunjung situs.</p>
+            </div>
+        </div>
+
+        <div id="rev-arina-ux" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb review-bc">Website Arina Hadis > User Experience</div>
+                <h2>Review User Experience - Arina Hadis</h2>
+                <p class="review-text">Secara fungsionalitas, pengalaman menjelajah di situs Arina Hadis terasa mulus dan cepat (*low latency*). Proses pemuatan halaman tergolong instan karena aset gambar dan skrip web dikompresi dengan baik.</p>
+                <p class="review-text">Pengguna baru dapat langsung mengerti cara mencari suatu hadis karena alur navigasinya yang intuitif. Namun, ketiadaan fitur *auto-complete* pada kolom pencarian teks adakalanya menuntut akurasi pengetikan kata kunci yang cukup ketat dari sisi pengguna.</p>
+            </div>
+        </div>
+
+        <div id="rev-my-ui" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb review-bc">Website Hadis.my > User Interface</div>
+                <h2>Review User Interface - Hadis.my</h2>
+                <p class="review-text">Halaman depan portal Hadis.my secara berani menampilkan identitas visual yang tegas lewat tajuk utama bertuliskan "Portal & Aplikasi Carian Hadis". Palet warna yang digunakan memiliki kontras tinggi guna memisahkan blok teks materi dengan menu kontrol.</p>
+                <p class="review-text">Penggunaan ikon-ikon grafis pembantu di samping teks menu utama sangat membantu klasifikasi kategori secara visual. Sayangnya, pemisahan border antar elemen di bagian bawah terasa kurang tegas, sehingga beberapa bagian teks tampak menyatu.</p>
+            </div>
+        </div>
+
+        <div id="rev-my-ux" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb review-bc">Website Hadis.my > User Experience</div>
+                <h2>Review User Experience - Hadis.my</h2>
+                <p class="review-text">Pengalaman operasional pada mesin pencari Hadis.my dinilai memuaskan berkat mekanisme filter pencarian yang lengkap (berdasarkan kitab, perawi, atau nomor hadis). Pengguna tingkat lanjut dapat menghemat waktu pencarian secara signifikan.</p>
+                <p class="review-text">Kelemahan UX yang cukup terasa muncul ketika mengakses situs ini menggunakan jaringan seluler standar; pemuatan skrip eksternal untuk konversi teks Arab kadang mengalami kegagalan *rendering* parsial.</p>
+            </div>
+        </div>
+
+        <div id="rev-bas-ui" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb review-bc">Portal Muhamad Basuki > User Interface</div>
+                <h2>Review User Interface - Portal Muhamad Basuki</h2>
+                <p class="review-text">Karakteristik visual yang sangat menonjol dari Portal Muhamad Basuki adalah penempatan kaligrafi digital berbentuk teks Arab "الحديث النبوي" berukuran besar di bagian tengah atas. Hal ini memperkuat nuansa akademik keislaman secara instan.</p>
+                <p class="review-text">Pembagian blok konten disusun menggunakan gaya *grid layout* yang rapi. Sayangnya, pemilihan warna latar belakang teks terjemahan yang terlalu redup mengurangi tingkat kejelasan keterbacaan teks utama saat siang hari.</p>
+            </div>
+        </div>
+
+        <div id="rev-bas-ux" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb review-bc">Portal Muhamad Basuki > User Experience</div>
+                <h2>Review User Experience - Portal Muhamad Basuki</h2>
+                <p class="review-text">Fitur "Topik Pilihan" berupa kumpulan label tag interaktif merupakan salah satu poin UX terbaik di portal ini. Pengguna dapat melompat ke berbagai rumpun hadis populer hanya dengan sekali klik tanpa perlu mengetik teks pencarian manual.</p>
+                <p class="review-text">Meskipun demikian, tidak adanya tombol pintas "Kembali ke Atas" (*Back to Top*) membuat interaksi gulir (*scrolling*) pada artikel yang panjang terasa melelahkan bagi pengguna.</p>
+            </div>
+        </div>
+
+        <!-- REVISI: HALAMAN SEUTUHNYA UNTUK HADITSSOFT DESKTOP -->
+        <div id="rev-soft-ui" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb review-bc">HaditsSoft Desktop > Antarmuka UI</div>
+                <h2>Antarmuka Sistem Operasi dan Aplikasi (Desktop)</h2>
+                <p class="review-text">Perangkat lunak HaditsSoft versi Desktop dirancang khusus sebagai aplikasi *native* untuk platform Microsoft Windows. Desain antarmukanya berfokus penuh pada penyajian data teks bervolume besar secara simultan melalui sistem multi-panel atau *multi-window*.</p>
+                <p class="review-text">Panel navigasi sebelah kiri menampilkan hierarki daftar kitab hadis populer secara runut, sedangkan panel tengah menampilkan teks Arab beserta terjemahannya. Skema warna default menggunakan latar belakang abu-abu terang yang meminimalkan kelelahan mata saat peninjauan data dalam durasi lama.</p>
+            </div>
+        </div>
+
+        <div id="rev-soft-ux" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb review-bc">HaditsSoft Desktop > Analisis UX</div>
+                <h2>Analisis Pengalaman Pengguna Berkas Desktop</h2>
+                <p class="review-text">Aplikasi HaditsSoft versi desktop memberikan pengalaman riset yang sangat mendalam karena dioptimalkan untuk fungsi pelacakan struktur silsilah atau sanad hadis secara komprehensif. Struktur diagram hubungan perawi dapat dirender dengan detail yang kokoh di layar PC.</p>
+                <p class="review-text">Akan tetapi, kurva pembelajaran aplikasi (*learning curve*) tergolong curam bagi pengguna awam. Banyaknya tombol ikon tanpa keterangan teks langsung menuntut pengguna untuk membaca dokumentasi panduan terlebih dahulu demi memanfaatkan fitur pencarian tingkat lanjut secara maksimal.</p>
+                <div class="box-container plus">
+                    <div class="box-title">✓ Kelebihan Versi Desktop</div>
+                    <p style="margin:0; font-size:0.95rem; color:inherit;">Performa pencarian berbasis indeks teks lokal sangat instan tanpa membutuhkan koneksi internet, sangat ideal untuk keperluan analisis data akademis di ruang kuliah atau laboratorium.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- REVISI: HALAMAN SEUTUHNYA UNTUK HADITSSOFT ANDROID -->
+        <div id="rev-andro-ui" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb review-bc">HaditsSoft Android > Antarmuka UI Mobile</div>
+                <h2>Antarmuka Desain Grafis Aplikasi Mobile</h2>
+                <p class="review-text">Berbeda jauh dengan versi PC, versi Android dari HaditsSoft mengadopsi bahasa desain modern yang minimalis. Struktur panel ganda dihilangkan dan diganti dengan konsep navigasi tab geser bawah (*bottom navigation navigation*) yang ramah jempol.</p>
+                <p class="review-text">Elemen tombol aksi dirancang dengan ukuran yang pas untuk respons sentuhan tangan manusia, mengurangi risiko salah tekan menu. Grafis ikon yang digunakan terlihat kontemporer dengan penataan kontras warna yang tajam.</p>
+            </div>
+        </div>
+
+        <div id="rev-andro-ux" class="tab-content">
+            <div class="materi-page">
+                <div class="breadcrumb review-bc">HaditsSoft Android > Analisis Mobile UX</div>
+                <h2>Review Pengalaman Pengguna Mobile (Android)</h2>
+                <p class="review-text">Pengujian langsung pada versi Android membuktikan tingkat portabilitas yang luar biasa tinggi. Pengguna dapat menelaah ratusan hadis bertema sosial di mana saja secara nyaman. Transisi antar halaman dikelola dengan animasi transisi yang sangat halus.</p>
+                <p class="review-text">Aplikasi ini juga secara adaptif mendukung konfigurasi orientasi layar (potret/lanskap) serta menyertakan fitur penyalinan teks ayat satu ketukan yang mempermudah proses pemindahan kutipan ke media komunikasi digital.</p>
+                <div class="box-container plus">
+                    <div class="box-title">✓ Kelebihan Versi Mobile</div>
+                    <p style="margin:0; font-size:0.95rem; color:inherit;">Mendukung fitur *Dark Mode* otomatis yang mengikuti sistem operasi telepon genggam, sangat membantu menjaga kenyamanan retina mata ketika membaca di ruangan minim cahaya.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- SCRIPT NAVIGASI INTERAKTIF -->
+    <script>
+        function openTab(evt, tabId) {
+            const tabContents = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove("active");
+            }
+
+            const menuButtons = document.querySelectorAll(".nav-menu button");
+            menuButtons.forEach(btn => btn.classList.remove("active"));
+
+            document.getElementById(tabId).classList.add("active");
+            evt.currentTarget.classList.add("active");
+
+            document.body.classList.remove('menu-open');
+        }
+
+        const body = document.body;
+        const menuBtn = document.getElementById('menuBtn');
+        const overlay = document.getElementById('overlay');
+
+        menuBtn.addEventListener('click', () => { body.classList.toggle('menu-open'); });
+        overlay.addEventListener('click', () => { body.classList.remove('menu-open'); });
+    </script>
+</body>
+</html>
